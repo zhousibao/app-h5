@@ -181,36 +181,6 @@ export function Lifecycle() {
           </ol>
         </section>
       </div>
-
-      <section className={style.observationGuide}>
-        <span className={globalStyle.eyebrow}>Observe</span>
-        <h2>推荐观察步骤</h2>
-        <div className={style.guideGrid}>
-          <div>
-            <span>01</span>
-            <p>点击“挂载”，确认 Child 的 componentDidMount 先于 Parent。</p>
-          </div>
-          <div>
-            <span>02</span>
-            <p>清空后点击“父组件更新”，日志应只出现 Parent 的更新链路。</p>
-          </div>
-          <div>
-            <span>03</span>
-            <p>清空后点击“子组件更新”，日志应只出现 Child 的更新链路。</p>
-          </div>
-          <div>
-            <span>04</span>
-            <p>
-              先恢复子组件再卸载父组件，Parent 先于 Child 执行
-              componentWillUnmount。
-            </p>
-          </div>
-          <div>
-            <span>05</span>
-            <p>重新挂载后单独卸载 Child，Parent 保留且不会产生更新日志。</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

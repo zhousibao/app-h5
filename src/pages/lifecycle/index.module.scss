@@ -203,46 +203,6 @@
   text-align: center;
 }
 
-.observation-guide {
-  margin-top: 20px;
-  padding: 28px;
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  background: var(--surface);
-
-  h2 {
-    margin: 6px 0 20px;
-    font-size: 1.35rem;
-    letter-spacing: -0.03em;
-  }
-}
-
-.guide-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 16px;
-
-  > div {
-    padding: 17px;
-    border-radius: 14px;
-    background: var(--surface-muted);
-  }
-
-  span {
-    color: var(--violet-deep);
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-  }
-
-  p {
-    margin: 8px 0 0;
-    color: var(--ink-soft);
-    font-size: 0.82rem;
-    line-height: 1.6;
-  }
-}
-
 @media (max-width: 1040px) {
   .lifecycle-layout {
     grid-template-columns: 1fr;
@@ -251,17 +211,12 @@
 
 @media (max-width: 760px) {
   .lifecycle-stage,
-  .lifecycle-console,
-  .observation-guide {
+  .lifecycle-console {
     padding: 22px;
   }
 
   .tree-viewport {
     padding: 18px;
-  }
-
-  .guide-grid {
-    grid-template-columns: 1fr;
   }
 
   .lifecycle-log__item {
