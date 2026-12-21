@@ -1,18 +1,12 @@
 import { create } from "zustand";
-import type { LifecycleEvent, LifecycleLogger } from "../types/lifecycle";
+import type { LifecycleEvent, LifecycleLogger } from "./types";
 
-type AppState = {
-  counter: number;
-  lastVisited: string;
+type LifecycleState = {
   parentMounted: boolean;
   childMounted: boolean;
   parentRevision: number;
   childRevision: number;
   lifecycleEvents: LifecycleEvent[];
-  increment: () => void;
-  decrement: () => void;
-  reset: () => void;
-  setLastVisited: (pageTitle: string) => void;
   mountLifecycleComponents: () => void;
   updateParent: () => void;
   updateChild: () => void;
@@ -22,7 +16,7 @@ type AppState = {
   clearLifecycleEvents: () => void;
 };
 
-export const useAppStore = create<AppState>()((set) => {
+export const useLifecycleStore = create<LifecycleState>()((set) => {
   let pendingEvents: LifecycleEvent[] = [];
   let nextEventId = 0;
   let flushTimer: number | null = null;
@@ -42,17 +36,11 @@ export const useAppStore = create<AppState>()((set) => {
   };
 
   return {
-    counter: 0,
-    lastVisited: "菜单页",
     parentMounted: false,
     childMounted: false,
     parentRevision: 0,
     childRevision: 0,
     lifecycleEvents: [],
-    increment: () => set((state) => ({ counter: state.counter + 1 })),
-    decrement: () => set((state) => ({ counter: state.counter - 1 })),
-    reset: () => set({ counter: 0 }),
-    setLastVisited: (pageTitle) => set({ lastVisited: pageTitle }),
     mountLifecycleComponents: () =>
       set((state) => {
         if (state.parentMounted && state.childMounted) {

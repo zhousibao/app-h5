@@ -1,7 +1,8 @@
 import { Component } from "react";
-import { useAppStore } from "../../../../store/use-app-store";
-import type { LifecycleLogger } from "../../../../types/lifecycle";
-import "./index.sass";
+import type { LifecycleLogger } from "../../types";
+import parentStyle from "../lifecycle-parent/index.module.scss";
+import style from "./index.module.scss";
+import { useLifecycleStore } from "../../store";
 
 type LifecycleChildProps = {
   revision: number;
@@ -65,8 +66,13 @@ class LifecycleChildView extends Component<
     this.props.onLog("Child", "render", phase);
 
     return (
-      <div className="lifecycle-node lifecycle-node--child">
-        <span className="node-dot" aria-hidden="true" />
+      <div
+        className={`${parentStyle.lifecycleNode} ${style.lifecycleNodeChild}`}
+      >
+        <span
+          className={`${parentStyle.nodeDot} ${style.nodeDot}`}
+          aria-hidden="true"
+        />
         <div>
           <strong>Child</strong>
           <small>childRevision = {this.props.revision}</small>
@@ -77,16 +83,21 @@ class LifecycleChildView extends Component<
 }
 
 export const LifecycleChild = function LifecycleChild() {
-  const childMounted = useAppStore((state) => state.childMounted);
-  const childRevision = useAppStore((state) => state.childRevision);
-  const recordLifecycleEvent = useAppStore(
+  const childMounted = useLifecycleStore((state) => state.childMounted);
+  const childRevision = useLifecycleStore((state) => state.childRevision);
+  const recordLifecycleEvent = useLifecycleStore(
     (state) => state.recordLifecycleEvent,
   );
 
   if (!childMounted) {
     return (
-      <div className="lifecycle-node lifecycle-node--child lifecycle-node--empty">
-        <span className="node-dot node-dot--empty" aria-hidden="true" />
+      <div
+        className={`${parentStyle.lifecycleNode} ${style.lifecycleNodeChild} ${style.lifecycleNodeEmpty}`}
+      >
+        <span
+          className={`${parentStyle.nodeDot} ${style.nodeDot}`}
+          aria-hidden="true"
+        />
         <div>
           <strong>Child</strong>
           <small>Zustand · 已卸载</small>

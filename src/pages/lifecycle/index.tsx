@@ -1,65 +1,75 @@
 import { Link } from "react-router-dom";
-import { useAppStore } from "../../store/use-app-store";
-import type { LifecyclePhase } from "../../types/lifecycle";
+import type { LifecycleComponent, LifecyclePhase } from "./types";
+import globalStyle from "../../index.module.scss";
 import { LifecycleParent } from "./components/lifecycle-parent";
-import "./index.sass";
+import style from "./index.module.scss";
+import { useLifecycleStore } from "./store";
 
 const phaseClassNames: Record<LifecyclePhase, string> = {
-  挂载: "phase-badge--mount",
-  更新: "phase-badge--update",
-  卸载: "phase-badge--unmount",
+  挂载: style.phaseBadgeMount,
+  更新: style.phaseBadgeUpdate,
+  卸载: style.phaseBadgeUnmount,
+};
+
+const componentClassNames: Record<LifecycleComponent, string> = {
+  Parent: style.componentBadgeParent,
+  Child: style.componentBadgeChild,
 };
 
 export function Lifecycle() {
-  const parentMounted = useAppStore((state) => state.parentMounted);
-  const childMounted = useAppStore((state) => state.childMounted);
-  const events = useAppStore((state) => state.lifecycleEvents);
-  const mountLifecycleComponents = useAppStore(
+  const parentMounted = useLifecycleStore((state) => state.parentMounted);
+  const childMounted = useLifecycleStore((state) => state.childMounted);
+  const events = useLifecycleStore((state) => state.lifecycleEvents);
+  const mountLifecycleComponents = useLifecycleStore(
     (state) => state.mountLifecycleComponents,
   );
-  const updateParent = useAppStore((state) => state.updateParent);
-  const updateChild = useAppStore((state) => state.updateChild);
-  const unmountParent = useAppStore((state) => state.unmountParent);
-  const unmountChild = useAppStore((state) => state.unmountChild);
-  const clearLifecycleEvents = useAppStore(
+  const updateParent = useLifecycleStore((state) => state.updateParent);
+  const updateChild = useLifecycleStore((state) => state.updateChild);
+  const unmountParent = useLifecycleStore((state) => state.unmountParent);
+  const unmountChild = useLifecycleStore((state) => state.unmountChild);
+  const clearLifecycleEvents = useLifecycleStore(
     (state) => state.clearLifecycleEvents,
   );
   const bothMounted = parentMounted && childMounted;
 
   return (
-    <div className="page">
-      <div className="page-heading">
+    <div className={globalStyle.page}>
+      <div className={globalStyle.pageHeading}>
         <div>
-          <span className="eyebrow">Lifecycle Lab</span>
+          <span className={globalStyle.eyebrow}>Lifecycle Lab</span>
           <h1>React 生命周期顺序</h1>
           <p>
             挂载状态、更新版本和日志统一由 Zustand
             驱动，通过父子类组件的真实回调验证每种操作的执行顺序。
           </p>
         </div>
-        <Link className="back-link" to="/">
+        <Link className={globalStyle.backLink} to="/">
           ← 返回菜单
         </Link>
       </div>
 
-      <div className="lifecycle-layout">
-        <section className="panel lifecycle-stage">
-          <div className="panel-header">
+      <div className={style.lifecycleLayout}>
+        <section className={`${globalStyle.panel} ${style.lifecycleStage}`}>
+          <div className={style.panelHeader}>
             <div>
-              <span className="panel-label">Component Tree</span>
+              <span className={globalStyle.panelLabel}>Component Tree</span>
               <h2>组件树</h2>
             </div>
-            <div className="state-chips">
+            <div className={style.stateChips}>
               <span
                 className={
-                  parentMounted ? "state-chip state-chip--online" : "state-chip"
+                  parentMounted
+                    ? `${style.stateChip} ${style.stateChipOnline}`
+                    : style.stateChip
                 }
               >
                 Parent {parentMounted ? "已挂载" : "未挂载"}
               </span>
               <span
                 className={
-                  childMounted ? "state-chip state-chip--online" : "state-chip"
+                  childMounted
+                    ? `${style.stateChip} ${style.stateChipOnline}`
+                    : style.stateChip
                 }
               >
                 Child {childMounted ? "已挂载" : "未挂载"}
@@ -67,20 +77,20 @@ export function Lifecycle() {
             </div>
           </div>
 
-          <div className="tree-viewport">
+          <div className={style.treeViewport}>
             {parentMounted ? (
               <LifecycleParent />
             ) : (
-              <div className="empty-tree">
+              <div className={style.emptyTree}>
                 <span aria-hidden="true">∅</span>
                 <p>组件树尚未挂载，点击“挂载”开始观察</p>
               </div>
             )}
           </div>
 
-          <div className="lifecycle-actions">
+          <div className={style.lifecycleActions}>
             <button
-              className="button button--primary"
+              className={`${globalStyle.button} ${globalStyle.buttonPrimary} ${style.mountButton}`}
               type="button"
               disabled={bothMounted}
               onClick={mountLifecycleComponents}
@@ -88,7 +98,7 @@ export function Lifecycle() {
               挂载
             </button>
             <button
-              className="button button--secondary"
+              className={`${globalStyle.button} ${globalStyle.buttonSecondary}`}
               type="button"
               disabled={!parentMounted}
               onClick={updateParent}
@@ -96,7 +106,7 @@ export function Lifecycle() {
               父组件更新
             </button>
             <button
-              className="button button--secondary"
+              className={`${globalStyle.button} ${globalStyle.buttonSecondary}`}
               type="button"
               disabled={!bothMounted}
               onClick={updateChild}
@@ -104,7 +114,7 @@ export function Lifecycle() {
               子组件更新
             </button>
             <button
-              className="button button--danger"
+              className={`${globalStyle.button} ${globalStyle.buttonDanger}`}
               type="button"
               disabled={!parentMounted}
               onClick={unmountParent}
@@ -112,7 +122,7 @@ export function Lifecycle() {
               父组件卸载
             </button>
             <button
-              className="button button--danger"
+              className={`${globalStyle.button} ${globalStyle.buttonDanger}`}
               type="button"
               disabled={!bothMounted}
               onClick={unmountChild}
@@ -122,14 +132,14 @@ export function Lifecycle() {
           </div>
         </section>
 
-        <section className="panel lifecycle-console">
-          <div className="panel-header">
+        <section className={`${globalStyle.panel} ${style.lifecycleConsole}`}>
+          <div className={style.panelHeader}>
             <div>
-              <span className="panel-label">Execution Log</span>
+              <span className={globalStyle.panelLabel}>Execution Log</span>
               <h2>实际执行顺序</h2>
             </div>
             <button
-              className="text-button"
+              className={style.textButton}
               type="button"
               onClick={clearLifecycleEvents}
             >
@@ -137,30 +147,30 @@ export function Lifecycle() {
             </button>
           </div>
 
-          <p className="dev-note">
+          <p className={style.devNote}>
             回调会先进入队列，再异步写入 Zustand
             日志，避免记录动作反向触发组件重渲染。
           </p>
 
-          <ol className="lifecycle-log" aria-live="polite">
+          <ol className={style.lifecycleLog} aria-live="polite">
             {events.length === 0 ? (
-              <li className="lifecycle-log__empty">
+              <li className={style.lifecycleLogEmpty}>
                 暂无记录，请点击“挂载”或执行其他生命周期操作。
               </li>
             ) : (
               events.map((event) => (
-                <li className="lifecycle-log__item" key={event.id}>
-                  <span className="log-sequence">
+                <li className={style.lifecycleLogItem} key={event.id}>
+                  <span className={style.logSequence}>
                     {String(event.id).padStart(2, "0")}
                   </span>
                   <span
-                    className={`component-badge component-badge--${event.component.toLowerCase()}`}
+                    className={`${style.componentBadge} ${componentClassNames[event.component]}`}
                   >
                     {event.component}
                   </span>
                   <code>{event.method}</code>
                   <span
-                    className={`phase-badge ${phaseClassNames[event.phase]}`}
+                    className={`${style.phaseBadge} ${phaseClassNames[event.phase]}`}
                   >
                     {event.phase}
                   </span>
@@ -172,10 +182,10 @@ export function Lifecycle() {
         </section>
       </div>
 
-      <section className="observation-guide">
-        <span className="eyebrow">Observe</span>
+      <section className={style.observationGuide}>
+        <span className={globalStyle.eyebrow}>Observe</span>
         <h2>推荐观察步骤</h2>
-        <div className="guide-grid">
+        <div className={style.guideGrid}>
           <div>
             <span>01</span>
             <p>点击“挂载”，确认 Child 的 componentDidMount 先于 Parent。</p>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import "./index.sass";
+import globalStyle from "../../index.module.scss";
+import style from "./index.module.scss";
 
 const stackItems = [
   {
@@ -18,27 +19,27 @@ const stackItems = [
 
 export function About() {
   return (
-    <div className="page">
-      <div className="page-heading">
+    <div className={globalStyle.page}>
+      <div className={globalStyle.pageHeading}>
         <div>
-          <span className="eyebrow">About</span>
+          <span className={globalStyle.eyebrow}>About</span>
           <h1>项目说明</h1>
           <p>当前示例聚焦于路由组织、全局状态共享和 React 生命周期观察。</p>
         </div>
-        <Link className="back-link" to="/">
+        <Link className={globalStyle.backLink} to="/">
           ← 返回菜单
         </Link>
       </div>
 
-      <section className="about-layout">
-        <div className="about-intro">
-          <span className="eyebrow">Architecture</span>
+      <section className={style.aboutLayout}>
+        <div className={style.aboutIntro}>
+          <span className={globalStyle.eyebrow}>Architecture</span>
           <h2>清晰的示例结构</h2>
           <p>
             页面通过统一布局共享导航和全局状态。菜单页只负责入口分发，每个功能页面保持独立，
             便于继续扩展新的路由。
           </p>
-          <div className="route-map">
+          <div className={style.routeMap}>
             <code>/</code>
             <span>→</span>
             <code>/zustand</code>
@@ -49,9 +50,9 @@ export function About() {
           </div>
         </div>
 
-        <div className="stack-list">
+        <div className={style.stackList}>
           {stackItems.map((item, index) => (
-            <article className="stack-item" key={item.name}>
+            <article className={style.stackItem} key={item.name}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <h3>{item.name}</h3>

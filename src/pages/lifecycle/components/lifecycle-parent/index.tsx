@@ -1,8 +1,8 @@
 import { Component, memo } from "react";
-import { useAppStore } from "../../../../store/use-app-store";
 import { LifecycleChild } from "../lifecycle-child";
-import type { LifecycleLogger } from "../../../../types/lifecycle";
-import "./index.sass";
+import type { LifecycleLogger } from "../../types";
+import style from "./index.module.scss";
+import { useLifecycleStore } from "../../store";
 
 type LifecycleParentProps = {
   revision: number;
@@ -70,15 +70,15 @@ class LifecycleParentView extends Component<
     this.props.onLog("Parent", "render", phase);
 
     return (
-      <div className="lifecycle-tree">
-        <div className="lifecycle-node lifecycle-node--parent">
-          <span className="node-dot" aria-hidden="true" />
+      <div className={style.lifecycleTree}>
+        <div className={`${style.lifecycleNode} ${style.lifecycleNodeParent}`}>
+          <span className={style.nodeDot} aria-hidden="true" />
           <div>
             <strong>Parent</strong>
             <small>parentRevision = {this.props.revision}</small>
           </div>
         </div>
-        <div className="tree-connector" aria-hidden="true" />
+        <div className={style.treeConnector} aria-hidden="true" />
         <LifecycleChild />
       </div>
     );
@@ -86,8 +86,8 @@ class LifecycleParentView extends Component<
 }
 
 export const LifecycleParent = memo(function LifecycleParent() {
-  const parentRevision = useAppStore((state) => state.parentRevision);
-  const recordLifecycleEvent = useAppStore(
+  const parentRevision = useLifecycleStore((state) => state.parentRevision);
+  const recordLifecycleEvent = useLifecycleStore(
     (state) => state.recordLifecycleEvent,
   );
 

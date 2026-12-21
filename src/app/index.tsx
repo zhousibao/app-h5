@@ -5,7 +5,6 @@ import { Lifecycle } from "../pages/lifecycle";
 import { Menu } from "../pages/menu";
 import { NotFound } from "../pages/not-found";
 import { ZustandDemo } from "../pages/zustand-demo";
-import "./index.sass";
 
 function App() {
   return (

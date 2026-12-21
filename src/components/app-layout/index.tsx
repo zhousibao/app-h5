@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { menuItems } from "../../data/menu-items";
-import { useAppStore } from "../../store/use-app-store";
-import "./index.sass";
+import { useZustandDemoStore } from "../../pages/zustand-demo/store";
+import style from "./index.module.scss";
 
 const navItems = [
   { path: "/", label: "菜单" },
@@ -14,9 +14,9 @@ const navItems = [
 
 export function AppLayout() {
   const location = useLocation();
-  const counter = useAppStore((state) => state.counter);
-  const lastVisited = useAppStore((state) => state.lastVisited);
-  const setLastVisited = useAppStore((state) => state.setLastVisited);
+  const counter = useZustandDemoStore((state) => state.counter);
+  const lastVisited = useZustandDemoStore((state) => state.lastVisited);
+  const setLastVisited = useZustandDemoStore((state) => state.setLastVisited);
 
   useEffect(() => {
     const currentPage =
@@ -29,11 +29,11 @@ export function AppLayout() {
   }, [location.pathname, setLastVisited]);
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="header-inner">
-          <Link className="brand" to="/" aria-label="返回菜单页">
-            <span className="brand-mark" aria-hidden="true">
+    <div className={style.appShell}>
+      <header className={style.appHeader}>
+        <div className={style.headerInner}>
+          <Link className={style.brand} to="/" aria-label="返回菜单页">
+            <span className={style.brandMark} aria-hidden="true">
               R
             </span>
             <span>
@@ -42,12 +42,14 @@ export function AppLayout() {
             </span>
           </Link>
 
-          <nav className="nav-links" aria-label="主导航">
+          <nav className={style.navLinks} aria-label="主导航">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
                 className={({ isActive }) =>
-                  isActive ? "nav-link is-active" : "nav-link"
+                  isActive
+                    ? `${style.navLink} ${style.isActive}`
+                    : style.navLink
                 }
                 end={item.path === "/"}
                 to={item.path}
@@ -57,16 +59,16 @@ export function AppLayout() {
             ))}
           </nav>
 
-          <div className="header-status" aria-label="全局状态摘要">
-            <span className="status-pill">计数 {counter}</span>
-            <span className="status-pill status-pill--muted">
+          <div className={style.headerStatus} aria-label="路由状态摘要">
+            <span className={style.statusPill}>计数 {counter}</span>
+            <span className={`${style.statusPill} ${style.statusPillMuted}`}>
               最近：{lastVisited}
             </span>
           </div>
         </div>
       </header>
 
-      <main className="app-main">
+      <main className={style.appMain}>
         <Outlet />
       </main>
     </div>
