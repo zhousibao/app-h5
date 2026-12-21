@@ -1,4 +1,5 @@
-import { Component } from "react";
+import { Component, memo } from "react";
+import { useAppStore } from "../../../../store/use-app-store";
 import { LifecycleChild } from "../lifecycle-child";
 import type { LifecycleLogger } from "../../../../types/lifecycle";
 import "./index.sass";
@@ -12,7 +13,7 @@ type LifecycleParentState = {
   ready: boolean;
 };
 
-export class LifecycleParent extends Component<
+class LifecycleParentView extends Component<
   LifecycleParentProps,
   LifecycleParentState,
   number
@@ -74,15 +75,26 @@ export class LifecycleParent extends Component<
           <span className="node-dot" aria-hidden="true" />
           <div>
             <strong>Parent</strong>
-            <small>props.revision = {this.props.revision}</small>
+            <small>parentRevision = {this.props.revision}</small>
           </div>
         </div>
         <div className="tree-connector" aria-hidden="true" />
-        <LifecycleChild
-          onLog={this.props.onLog}
-          revision={this.props.revision}
-        />
+        <LifecycleChild />
       </div>
     );
   }
 }
+
+export const LifecycleParent = memo(function LifecycleParent() {
+  const parentRevision = useAppStore((state) => state.parentRevision);
+  const recordLifecycleEvent = useAppStore(
+    (state) => state.recordLifecycleEvent,
+  );
+
+  return (
+    <LifecycleParentView
+      onLog={recordLifecycleEvent}
+      revision={parentRevision}
+    />
+  );
+});

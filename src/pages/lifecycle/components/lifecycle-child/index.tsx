@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { useAppStore } from "../../../../store/use-app-store";
 import type { LifecycleLogger } from "../../../../types/lifecycle";
 import "./index.sass";
 
@@ -11,7 +12,7 @@ type LifecycleChildState = {
   ready: boolean;
 };
 
-export class LifecycleChild extends Component<
+class LifecycleChildView extends Component<
   LifecycleChildProps,
   LifecycleChildState,
   number
@@ -68,9 +69,33 @@ export class LifecycleChild extends Component<
         <span className="node-dot" aria-hidden="true" />
         <div>
           <strong>Child</strong>
-          <small>props.revision = {this.props.revision}</small>
+          <small>childRevision = {this.props.revision}</small>
         </div>
       </div>
     );
   }
 }
+
+export const LifecycleChild = function LifecycleChild() {
+  const childMounted = useAppStore((state) => state.childMounted);
+  const childRevision = useAppStore((state) => state.childRevision);
+  const recordLifecycleEvent = useAppStore(
+    (state) => state.recordLifecycleEvent,
+  );
+
+  if (!childMounted) {
+    return (
+      <div className="lifecycle-node lifecycle-node--child lifecycle-node--empty">
+        <span className="node-dot node-dot--empty" aria-hidden="true" />
+        <div>
+          <strong>Child</strong>
+          <small>Zustand · 已卸载</small>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <LifecycleChildView onLog={recordLifecycleEvent} revision={childRevision} />
+  );
+};

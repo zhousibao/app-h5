@@ -1,11 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAppStore } from "../../store/use-app-store";
+import type { LifecyclePhase } from "../../types/lifecycle";
 import { LifecycleParent } from "./components/lifecycle-parent";
-import type {
-  LifecycleEvent,
-  LifecycleLogger,
-  LifecyclePhase,
-} from "../../types/lifecycle";
 import "./index.sass";
 
 const phaseClassNames: Record<LifecyclePhase, string> = {
@@ -15,72 +11,20 @@ const phaseClassNames: Record<LifecyclePhase, string> = {
 };
 
 export function Lifecycle() {
-  const [mounted, setMounted] = useState(true);
-  const [revision, setRevision] = useState(0);
-  const [logs, setLogs] = useState<LifecycleEvent[]>([]);
-  const logsRef = useRef<LifecycleEvent[]>([]);
-  const nextIdRef = useRef(0);
-  const flushTimerRef = useRef<number | null>(null);
-
-  const recordEvent = useCallback<LifecycleLogger>(
-    (component, method, phase) => {
-      nextIdRef.current += 1;
-      logsRef.current = [
-        ...logsRef.current,
-        {
-          id: nextIdRef.current,
-          component,
-          method,
-          phase,
-          at: performance.now(),
-        },
-      ];
-
-      if (flushTimerRef.current === null) {
-        flushTimerRef.current = window.setTimeout(() => {
-          flushTimerRef.current = null;
-          setLogs([...logsRef.current]);
-        }, 0);
-      }
-    },
-    [],
+  const parentMounted = useAppStore((state) => state.parentMounted);
+  const childMounted = useAppStore((state) => state.childMounted);
+  const events = useAppStore((state) => state.lifecycleEvents);
+  const mountLifecycleComponents = useAppStore(
+    (state) => state.mountLifecycleComponents,
   );
-
-  useEffect(() => {
-    if (logsRef.current.length > 0 && flushTimerRef.current === null) {
-      flushTimerRef.current = window.setTimeout(() => {
-        flushTimerRef.current = null;
-        setLogs([...logsRef.current]);
-      }, 0);
-    }
-
-    return () => {
-      if (flushTimerRef.current !== null) {
-        window.clearTimeout(flushTimerRef.current);
-        flushTimerRef.current = null;
-      }
-    };
-  }, []);
-
-  const clearLogs = () => {
-    if (flushTimerRef.current !== null) {
-      window.clearTimeout(flushTimerRef.current);
-      flushTimerRef.current = null;
-    }
-    logsRef.current = [];
-    nextIdRef.current = 0;
-    setLogs([]);
-  };
-
-  const mountComponents = () => {
-    setRevision(0);
-    setMounted(true);
-  };
-
-  const unmountComponents = () => {
-    setMounted(false);
-    setRevision(0);
-  };
+  const updateParent = useAppStore((state) => state.updateParent);
+  const updateChild = useAppStore((state) => state.updateChild);
+  const unmountParent = useAppStore((state) => state.unmountParent);
+  const unmountChild = useAppStore((state) => state.unmountChild);
+  const clearLifecycleEvents = useAppStore(
+    (state) => state.clearLifecycleEvents,
+  );
+  const bothMounted = parentMounted && childMounted;
 
   return (
     <div className="page">
@@ -89,7 +33,8 @@ export function Lifecycle() {
           <span className="eyebrow">Lifecycle Lab</span>
           <h1>React 生命周期顺序</h1>
           <p>
-            使用父子类组件记录真实生命周期回调，通过操作按钮验证挂载、更新和卸载顺序。
+            挂载状态、更新版本和日志统一由 Zustand
+            驱动，通过父子类组件的真实回调验证每种操作的执行顺序。
           </p>
         </div>
         <Link className="back-link" to="/">
@@ -104,50 +49,75 @@ export function Lifecycle() {
               <span className="panel-label">Component Tree</span>
               <h2>组件树</h2>
             </div>
-            <span
-              className={
-                mounted ? "state-chip state-chip--online" : "state-chip"
-              }
-            >
-              {mounted ? "已挂载" : "已卸载"}
-            </span>
+            <div className="state-chips">
+              <span
+                className={
+                  parentMounted ? "state-chip state-chip--online" : "state-chip"
+                }
+              >
+                Parent {parentMounted ? "已挂载" : "未挂载"}
+              </span>
+              <span
+                className={
+                  childMounted ? "state-chip state-chip--online" : "state-chip"
+                }
+              >
+                Child {childMounted ? "已挂载" : "未挂载"}
+              </span>
+            </div>
           </div>
 
           <div className="tree-viewport">
-            {mounted ? (
-              <LifecycleParent onLog={recordEvent} revision={revision} />
+            {parentMounted ? (
+              <LifecycleParent />
             ) : (
               <div className="empty-tree">
                 <span aria-hidden="true">∅</span>
-                <p>组件树当前未挂载</p>
+                <p>组件树尚未挂载，点击“挂载”开始观察</p>
               </div>
             )}
           </div>
 
-          <div className="button-row">
+          <div className="lifecycle-actions">
             <button
               className="button button--primary"
               type="button"
-              disabled={!mounted}
-              onClick={() => setRevision((value) => value + 1)}
+              disabled={bothMounted}
+              onClick={mountLifecycleComponents}
             >
-              触发更新
-            </button>
-            <button
-              className="button button--danger"
-              type="button"
-              disabled={!mounted}
-              onClick={unmountComponents}
-            >
-              卸载组件
+              挂载
             </button>
             <button
               className="button button--secondary"
               type="button"
-              disabled={mounted}
-              onClick={mountComponents}
+              disabled={!parentMounted}
+              onClick={updateParent}
             >
-              重新挂载
+              父组件更新
+            </button>
+            <button
+              className="button button--secondary"
+              type="button"
+              disabled={!bothMounted}
+              onClick={updateChild}
+            >
+              子组件更新
+            </button>
+            <button
+              className="button button--danger"
+              type="button"
+              disabled={!parentMounted}
+              onClick={unmountParent}
+            >
+              父组件卸载
+            </button>
+            <button
+              className="button button--danger"
+              type="button"
+              disabled={!bothMounted}
+              onClick={unmountChild}
+            >
+              子组件卸载
             </button>
           </div>
         </section>
@@ -158,25 +128,27 @@ export function Lifecycle() {
               <span className="panel-label">Execution Log</span>
               <h2>实际执行顺序</h2>
             </div>
-            <button className="text-button" type="button" onClick={clearLogs}>
+            <button
+              className="text-button"
+              type="button"
+              onClick={clearLifecycleEvents}
+            >
               清空记录
             </button>
           </div>
 
-          {import.meta.env.DEV && (
-            <p className="dev-note">
-              开发模式下 <code>StrictMode</code>{" "}
-              会额外调用渲染阶段；清空记录后再更新，可以更清楚地观察一次更新链路。
-            </p>
-          )}
+          <p className="dev-note">
+            回调会先进入队列，再异步写入 Zustand
+            日志，避免记录动作反向触发组件重渲染。
+          </p>
 
           <ol className="lifecycle-log" aria-live="polite">
-            {logs.length === 0 ? (
+            {events.length === 0 ? (
               <li className="lifecycle-log__empty">
-                暂无记录，请执行挂载、更新或卸载操作。
+                暂无记录，请点击“挂载”或执行其他生命周期操作。
               </li>
             ) : (
-              logs.map((event) => (
+              events.map((event) => (
                 <li className="lifecycle-log__item" key={event.id}>
                   <span className="log-sequence">
                     {String(event.id).padStart(2, "0")}
@@ -206,15 +178,26 @@ export function Lifecycle() {
         <div className="guide-grid">
           <div>
             <span>01</span>
-            <p>首次进入页面，观察父子组件完整的首次挂载记录。</p>
+            <p>点击“挂载”，确认 Child 的 componentDidMount 先于 Parent。</p>
           </div>
           <div>
             <span>02</span>
-            <p>清空记录并点击“触发更新”，对比 render 与 commit 阶段顺序。</p>
+            <p>清空后点击“父组件更新”，日志应只出现 Parent 的更新链路。</p>
           </div>
           <div>
             <span>03</span>
-            <p>卸载组件树，确认父子组件 componentWillUnmount 的调用顺序。</p>
+            <p>清空后点击“子组件更新”，日志应只出现 Child 的更新链路。</p>
+          </div>
+          <div>
+            <span>04</span>
+            <p>
+              先恢复子组件再卸载父组件，Parent 先于 Child 执行
+              componentWillUnmount。
+            </p>
+          </div>
+          <div>
+            <span>05</span>
+            <p>重新挂载后单独卸载 Child，Parent 保留且不会产生更新日志。</p>
           </div>
         </div>
       </section>
