@@ -1,10 +1,10 @@
 import { Route, Routes } from "react-router-dom";
-import { AppLayout } from "../components/app-layout";
-import { About } from "../pages/about";
-import { Lifecycle } from "../pages/lifecycle";
-import { Menu } from "../pages/menu";
-import { NotFound } from "../pages/not-found";
-import { ZustandDemo } from "../pages/zustand-demo";
+import { AppLayout } from "./components/app-layout";
+import { About } from "./pages/about";
+import { Lifecycle } from "./pages/lifecycle";
+import { Menu } from "./pages/menu";
+import { NotFound } from "./pages/not-found";
+import { ZustandDemo } from "./pages/zustand-demo";
 
 function App() {
   return (

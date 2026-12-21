@@ -8,7 +8,6 @@ export function ZustandDemo() {
   const increment = useZustandDemoStore((state) => state.increment);
   const decrement = useZustandDemoStore((state) => state.decrement);
   const reset = useZustandDemoStore((state) => state.reset);
-  const lastVisited = useZustandDemoStore((state) => state.lastVisited);
 
   return (
     <div className={globalStyle.page}>
@@ -72,10 +71,6 @@ export function ZustandDemo() {
             <div>
               <dt>counter</dt>
               <dd>{counter}</dd>
-            </div>
-            <div>
-              <dt>lastVisited</dt>
-              <dd>{lastVisited}</dd>
             </div>
             <div>
               <dt>实现文件</dt>

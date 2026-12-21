@@ -1,7 +1,5 @@
-import { useEffect } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { menuItems } from "../../data/menu-items";
-import { useZustandDemoStore } from "../../pages/zustand-demo/store";
 import style from "./index.module.scss";
 
 const navItems = [
@@ -13,21 +11,6 @@ const navItems = [
 ];
 
 export function AppLayout() {
-  const location = useLocation();
-  const counter = useZustandDemoStore((state) => state.counter);
-  const lastVisited = useZustandDemoStore((state) => state.lastVisited);
-  const setLastVisited = useZustandDemoStore((state) => state.setLastVisited);
-
-  useEffect(() => {
-    const currentPage =
-      location.pathname === "/"
-        ? "菜单页"
-        : (menuItems.find((item) => item.path === location.pathname)?.title ??
-          "未知页面");
-
-    setLastVisited(currentPage);
-  }, [location.pathname, setLastVisited]);
-
   return (
     <div className={style.appShell}>
       <header className={style.appHeader}>
@@ -58,13 +41,6 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
-
-          <div className={style.headerStatus} aria-label="路由状态摘要">
-            <span className={style.statusPill}>计数 {counter}</span>
-            <span className={`${style.statusPill} ${style.statusPillMuted}`}>
-              最近：{lastVisited}
-            </span>
-          </div>
         </div>
       </header>
 

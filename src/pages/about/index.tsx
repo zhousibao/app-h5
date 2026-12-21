@@ -9,7 +9,7 @@ const stackItems = [
   },
   {
     name: "Zustand",
-    detail: "使用单一全局 store 共享计数器与最近访问页面。",
+    detail: "使用路由级 store 管理页面专属状态。",
   },
   {
     name: "TypeScript",
