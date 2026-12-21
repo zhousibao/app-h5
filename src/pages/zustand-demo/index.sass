@@ -1,0 +1,88 @@
+.zustand-layout
+  display: grid
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.82fr)
+  gap: 20px
+
+.counter-panel
+  min-height: 450px
+  padding: 44px
+  display: flex
+  flex-direction: column
+  align-items: center
+  justify-content: center
+  text-align: center
+
+.counter-value
+  margin: 18px 0 4px
+  color: var(--violet-deep)
+  font-size: clamp(5rem, 12vw, 9.5rem)
+  font-weight: 800
+  letter-spacing: -0.08em
+  line-height: 0.95
+
+.counter-caption
+  margin-bottom: 0
+  color: var(--ink-faint)
+  font-size: 0.82rem
+
+.store-info
+  padding: 30px
+  display: flex
+  flex-direction: column
+  gap: 24px
+
+  h2
+    margin: 6px 0 0
+    font-size: 1.45rem
+    letter-spacing: -0.035em
+
+.store-facts
+  margin: 0
+  display: grid
+  gap: 8px
+
+  > div
+    padding: 13px 14px
+    border: 1px solid var(--border)
+    border-radius: 12px
+    background: var(--surface-solid)
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 16px
+
+  dt
+    color: var(--ink-faint)
+    font-family: var(--mono)
+    font-size: 0.74rem
+
+  dd
+    margin: 0
+    overflow: hidden
+    font-size: 0.78rem
+    font-weight: 700
+    text-align: right
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.code-sample
+  margin: auto 0 0
+  padding: 17px
+  overflow-x: auto
+  border-radius: 14px
+  color: #dfd8ff
+  background: #211b32
+  font-size: 0.74rem
+  line-height: 1.65
+
+@media (max-width: 1040px)
+  .zustand-layout
+    grid-template-columns: 1fr
+
+@media (max-width: 760px)
+  .counter-panel
+    min-height: 380px
+    padding: 30px 20px
+
+  .store-info
+    padding: 22px
